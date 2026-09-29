@@ -1,6 +1,9 @@
-Flask==2.3.3
-plotly==5.10.0
-pandas==2.0.2
-numpy==1.24.3
-scikit-learn==1.2.2
-joblib==1.2.0
+# Web app
+Flask>=2.3,<4
+plotly>=5.10,<7
+
+# Notebook (IBM FINAL ML MODEL.ipynb) / data prep
+pandas>=2.0
+numpy>=1.24
+scikit-learn>=1.2
+joblib>=1.2

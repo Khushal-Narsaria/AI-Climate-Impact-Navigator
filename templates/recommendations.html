@@ -3,12 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌍</text></svg>" />
     <title>Recommendations</title>
     <link
       rel="stylesheet"
       href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
     />
-    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 
     <style>
       body {
@@ -43,34 +44,34 @@
         {% for rec in recommendations %}
         <li class="list-group-item">
           <strong>Activity:</strong> {{ rec.Activity }}<br />
-          <strong>Current Emission:</strong> {{ rec['Current Emission'] }} kg
+          <strong>Current Emission:</strong> {{ '%.2f'|format(rec['Current Emission']) }} kg
           CO2<br />
           <strong>Recommendation:</strong> {{ rec.Recommendation }}<br />
-          <strong>Expected Reduction:</strong> {{ rec['Expected Reduction (kg
-          CO2)'] | default("N/A") }} kg CO2
+          <strong>Expected Reduction:</strong> {{ '%.2f'|format(rec['Expected Reduction (kg CO2)']) }} kg CO2
+        </li>
+        {% else %}
+        <li class="list-group-item">
+          All of your activities are within acceptable levels. Keep it up!
         </li>
         {% endfor %}
       </ul>
       <h2 class="mt-4">
-        Total Current Emissions: {{ total_footprint }} kg CO2<br />
-        Total Expected Reduction: {{ total_reduction }} kg CO2<br />
-        Goal Emissions: {{ goal_emission }} kg CO2
+        Total Current Emissions: {{ '%.2f'|format(total_footprint) }} kg CO2<br />
+        Total Expected Reduction: {{ '%.2f'|format(total_reduction) }} kg CO2<br />
+        Goal Emissions: {{ '%.2f'|format(goal_emission) }} kg CO2
       </h2>
 
       <!-- Chart Containers -->
       <div id="bar-plot"></div>
       <div id="line-plot"></div>
 
-      <a href="/" class="btn btn-primary mt-3">Back</a>
+      <a href="/" class="btn mt-3 mb-5" style="background-color: rgba(68, 186, 150, 1); color: #fff">Back</a>
     </div>
 
     <script>
       // Pass the Plotly figures from Flask
       const barChartData = {{ bar_fig_json|safe }};
       const lineChartData = {{ line_fig_json|safe }};
-
-      console.log('Bar Chart Data:', barChartData);
-      console.log('Line Chart Data:', lineChartData);
 
       // Create the bar chart for current vs recommended emissions
       Plotly.newPlot('bar-plot', barChartData.data, barChartData.layout)

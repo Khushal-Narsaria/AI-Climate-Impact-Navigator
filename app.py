@@ -1,13 +1,16 @@
-from flask import Flask, request, render_template
+import os
 import pickle
+
+from flask import Flask, request, render_template
 import plotly.graph_objects as go
 import plotly.utils  
 import json
 
 app = Flask(__name__)
 
-# Load the model
-with open('recommendations_model.pkl', 'rb') as file:
+# Load the model (resolved relative to this file so the app runs from any directory)
+MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'recommendations_model.pkl')
+with open(MODEL_PATH, 'rb') as file:
     recommendations_data = pickle.load(file)
 
 # Function to generate recommendations
@@ -27,6 +30,11 @@ def generate_recommendations(activities_above_threshold, user_emissions):
             total_expected_reduction += recommendations_data[activity]['Reduction']
     
     return generated_recommendations, total_expected_reduction
+
+
+# Dark chart styling that matches the site's theme
+CHART_THEME = dict(template='plotly_dark', paper_bgcolor='#1a1a1a', plot_bgcolor='#1a1a1a',
+                   font=dict(color='#e0e0e0'), legend=dict(orientation='h', y=-0.3))
 
 
 @app.route('/')
@@ -95,23 +103,23 @@ def recommend():
 
     # Create the bar chart
     bar_fig = go.Figure(data=[
-        go.Bar(name='Current Emissions (kg CO2)', x=activities, y=current_emissions),
-        go.Bar(name='Recommended Emissions (kg CO2)', x=activities, y=recommended_emissions)
+        go.Bar(name='Current Emissions (kg CO2)', x=activities, y=current_emissions, marker_color='#e4572e'),
+        go.Bar(name='Recommended Emissions (kg CO2)', x=activities, y=recommended_emissions, marker_color='#44ba96')
     ])
     bar_fig.update_layout(title='Comparison of Current and Recommended Carbon Emissions',
                           xaxis_title='Activities',
                           yaxis_title='Emissions (kg CO2)',
-                          barmode='group')
+                          barmode='group', **CHART_THEME)
 
     # Create the line chart for current vs goal emissions
     line_fig = go.Figure()
     line_fig.add_trace(go.Scatter(x=['Current Emissions', 'Goal Emissions'], 
                                    y=[total_footprint, goal_emission],
                                    mode='lines+markers', name='Emissions',
-                                   line=dict(color='blue', width=2)))
+                                   line=dict(color='#44ba96', width=3)))
     line_fig.update_layout(title='Current vs Goal Carbon Emissions',
                            xaxis_title='Emission Category',
-                           yaxis_title='Emissions (kg CO2)')
+                           yaxis_title='Emissions (kg CO2)', **CHART_THEME)
 
     # Convert figures to JSON for rendering in the template
     bar_fig_json = json.dumps(bar_fig, cls=plotly.utils.PlotlyJSONEncoder)
@@ -122,4 +130,4 @@ def recommend():
                            goal_emission=goal_emission, bar_fig_json=bar_fig_json, line_fig_json=line_fig_json)
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=os.environ.get('FLASK_DEBUG') == '1', port=int(os.environ.get('PORT', 5000)))
