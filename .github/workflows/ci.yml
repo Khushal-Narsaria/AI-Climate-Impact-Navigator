@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install
+        run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+          node --check web/calculator.js
+          node --check web/app.js
+      - name: Tests (calculator, API, Python/JS parity)
+        run: pytest -v
+      - name: Build static site
+        run: bash scripts/build_site.sh
+      - name: Smoke test the production server
+        run: |
+          gunicorn app:app --bind 127.0.0.1:8000 --daemon
+          sleep 2
+          curl -fsS http://127.0.0.1:8000/api/health
+          curl -fsS -X POST -H 'Content-Type: application/json' -d '{"commute_km": 10}' http://127.0.0.1:8000/api/calculate > /dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"commute_km": ""}' http://127.0.0.1:8000/api/calculate)" = 400

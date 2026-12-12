@@ -1,0 +1,13 @@
+{
+  "name": "climate-impact-navigator",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Dev tooling only: Playwright screenshots and smoke checks. The app itself has no JS build step.",
+  "license": "MIT",
+  "scripts": {
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

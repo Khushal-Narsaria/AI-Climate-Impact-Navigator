@@ -2,4 +2,13 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+.venv-conda/
 .ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+_site/
+test-results/
+.env
+.claude/
+.DS_Store

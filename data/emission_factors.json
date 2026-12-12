@@ -1,0 +1,104 @@
+{
+  "version": "2026-12-12",
+  "units": "All factors are kg CO2 per stated unit. Results are kg CO2 per person per day unless stated otherwise.",
+  "sources": {
+    "cea_v19": {
+      "title": "CO2 Baseline Database for the Indian Power Sector, User Guide Version 19.0 (FY 2022-23), Table S-2 / Annexure-I",
+      "publisher": "Central Electricity Authority, Ministry of Power, Government of India",
+      "year": 2023,
+      "url": "https://cea.nic.in/wp-content/uploads/baseline/2024/01/User_Guide__Version_19.0.pdf",
+      "note": "Weighted average grid emission factor including renewables and cross-border transfers: 0.716 t CO2/MWh. Measured at generation, so transmission and distribution losses are not included."
+    },
+    "ipcc_2006": {
+      "title": "2006 IPCC Guidelines for National Greenhouse Gas Inventories, Vol. 2 (Energy), Ch. 1, Table 1.2 (net calorific values) and Table 1.4 (default CO2 emission factors for stationary combustion)",
+      "publisher": "Intergovernmental Panel on Climate Change",
+      "year": 2006,
+      "url": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/vol2.html",
+      "note": "LPG: 63,100 kg CO2/TJ and NCV 47.3 TJ/Gg, so 63.1 kg/GJ x 0.0473 GJ/kg = 2.985 kg CO2 per kg LPG burned."
+    },
+    "bee_ac_24": {
+      "title": "Ministry of Power / Bureau of Energy Efficiency: default 24 C setting for room air conditioners (press release, June 2018)",
+      "publisher": "Press Information Bureau, Government of India",
+      "year": 2018,
+      "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1537124",
+      "note": "States that each 1 C increase in the AC set temperature saves about 6% of the electricity consumed. Independent analyses put the saving nearer 4-5% per degree in the 24-26 C range, so treat it as an upper estimate."
+    },
+    "repo_csv": {
+      "title": "Datasets/Activity-Based_Emissions.csv (this repository)",
+      "publisher": "Original project team",
+      "year": 2024,
+      "url": "Datasets/Activity-Based_Emissions.csv",
+      "note": "The original README attributes the transport data to MoRTH, ICCT, DGCA and IPCC, and the waste data to Swachh Bharat Mission (Urban), MoEFCC and NGT reports, but no row-level citation was recorded. These values are therefore unverified."
+    },
+    "owid_gcb": {
+      "title": "CO2 emissions per capita (fossil fuels and industry, territorial), Our World in Data, based on the Global Carbon Budget",
+      "publisher": "Our World in Data / Global Carbon Project",
+      "year": 2025,
+      "url": "https://ourworldindata.org/grapher/co-emissions-per-capita",
+      "note": "2024 values: India 2.19 t, World 4.74 t per person. These cover the whole economy (industry, power, freight), not only household activities."
+    },
+    "hot_or_cool_2021": {
+      "title": "1.5-Degree Lifestyles: Towards a Fair Consumption Space for All",
+      "publisher": "Hot or Cool Institute",
+      "year": 2021,
+      "url": "https://hotorcool.org/projects/1-5-degree-lifestyles/",
+      "note": "Lifestyle (consumption-based) footprint target of 2.5 t CO2e per person by 2030 for 1.5 C alignment."
+    },
+    "assumption": {
+      "title": "Editable assumption (no published source)",
+      "publisher": "This project",
+      "year": 2026,
+      "url": "",
+      "note": "Typical value used as a starting point. Replace it with the figure from your appliance label or bill."
+    }
+  },
+  "factors": {
+    "transport": {
+      "car_petrol":  { "label": "Car (petrol)",         "value": 0.271, "unit": "kg CO2 per vehicle-km",   "source": "repo_csv", "private": true },
+      "car_diesel":  { "label": "Car (diesel)",         "value": 0.239, "unit": "kg CO2 per vehicle-km",   "source": "repo_csv", "private": true },
+      "bike_petrol": { "label": "Motorbike / scooter",  "value": 0.1,   "unit": "kg CO2 per vehicle-km",   "source": "repo_csv", "private": true },
+      "bus":         { "label": "Public bus",           "value": 0.089, "unit": "kg CO2 per passenger-km", "source": "repo_csv", "private": false },
+      "metro":       { "label": "Metro (electric)",     "value": 0.048, "unit": "kg CO2 per passenger-km", "source": "repo_csv", "private": false },
+      "walk_cycle":  { "label": "Walk / cycle",         "value": 0.0,   "unit": "kg CO2 per km",           "source": "assumption", "private": false }
+    },
+    "grid_electricity": { "label": "Indian grid electricity", "value": 0.716, "unit": "kg CO2 per kWh", "source": "cea_v19" },
+    "lpg":              { "label": "LPG (cooking)",           "value": 2.985, "unit": "kg CO2 per kg LPG", "source": "ipcc_2006" },
+    "waste": {
+      "organic_landfill": { "label": "Organic waste, landfilled", "value": 0.62,  "unit": "kg CO2 per kg", "source": "repo_csv" },
+      "organic_compost":  { "label": "Organic waste, composted",  "value": 0.025, "unit": "kg CO2 per kg", "source": "repo_csv" },
+      "plastic_landfill": { "label": "Plastic waste, landfilled", "value": 1.62,  "unit": "kg CO2 per kg", "source": "repo_csv" }
+    }
+  },
+  "assumptions": {
+    "ac_saving_per_degree": { "value": 0.06, "unit": "fraction of AC electricity per 1 C", "source": "bee_ac_24" },
+    "ac_recommended_setpoint": { "value": 24, "unit": "C", "source": "bee_ac_24" },
+    "efficient_bulb_watts": { "value": 9, "unit": "W", "source": "assumption" },
+    "lpg_cylinder_kg": { "value": 14.2, "unit": "kg per domestic cylinder", "source": "assumption", "note": "Standard Indian domestic LPG cylinder size." },
+    "days_per_month": { "value": 30.4375, "unit": "days", "source": "assumption", "note": "365.25 / 12" }
+  },
+  "benchmarks": [
+    { "id": "india",  "label": "India average (all sectors)",  "t_per_year": 2.19, "source": "owid_gcb" },
+    { "id": "target", "label": "1.5 °C lifestyle target, 2030", "t_per_year": 2.5,  "source": "hot_or_cool_2021" },
+    { "id": "world",  "label": "World average (all sectors)",  "t_per_year": 4.74, "source": "owid_gcb" }
+  ],
+  "inputs": {
+    "household_size":      { "label": "People in your household",        "type": "int",    "min": 1, "max": 20,  "default": 3,   "unit": "people",        "group": "home" },
+    "commute_mode":        { "label": "Main way you commute",            "type": "enum",   "options": ["car_petrol", "car_diesel", "bike_petrol", "bus", "metro", "walk_cycle"], "default": "car_petrol", "group": "travel" },
+    "commute_km":          { "label": "Commute distance (round trip)",   "type": "number", "min": 0, "max": 500, "default": 18,  "step": 1,   "unit": "km/day",        "group": "travel" },
+    "commute_days":        { "label": "Commuting days per week",         "type": "int",    "min": 0, "max": 7,   "default": 5,   "unit": "days",          "group": "travel" },
+    "commute_share":       { "label": "People sharing the vehicle",      "type": "int",    "min": 1, "max": 8,   "default": 1,   "unit": "people",        "group": "travel", "help": "Only applies to cars and motorbikes. Bus and metro factors are already per passenger." },
+    "ac_hours":            { "label": "AC running time",                 "type": "number", "min": 0, "max": 24,  "default": 6,   "step": 0.5, "unit": "h/day",         "group": "home" },
+    "ac_kw":               { "label": "AC power draw",                   "type": "number", "min": 0.3, "max": 6, "default": 1.5, "step": 0.1, "unit": "kW",            "group": "home", "help": "From the label. 1.5 kW is a typical 1.5-ton split unit (assumption)." },
+    "ac_setpoint":         { "label": "AC thermostat setting",           "type": "int",    "min": 16, "max": 30, "default": 22,  "unit": "°C",             "group": "home" },
+    "bulbs":               { "label": "Lights usually on",               "type": "int",    "min": 0, "max": 100, "default": 6,   "unit": "bulbs",         "group": "home" },
+    "bulb_watts":          { "label": "Power per bulb",                  "type": "number", "min": 1, "max": 200, "default": 9,   "step": 1,   "unit": "W",             "group": "home" },
+    "light_hours":         { "label": "Lighting time",                   "type": "number", "min": 0, "max": 24,  "default": 5,   "step": 0.5, "unit": "h/day",         "group": "home" },
+    "fridge_kwh_day":      { "label": "Refrigerator use",                "type": "number", "min": 0, "max": 10,  "default": 1.1, "step": 0.1, "unit": "kWh/day",       "group": "home", "help": "1.1 kWh/day is the figure in the original dataset (unverified)." },
+    "wash_loads_week":     { "label": "Washing-machine loads",           "type": "int",    "min": 0, "max": 50,  "default": 4,   "unit": "loads/week",    "group": "home" },
+    "wash_kwh_load":       { "label": "Energy per load",                 "type": "number", "min": 0.1, "max": 5, "default": 0.5, "step": 0.1, "unit": "kWh",           "group": "home", "help": "Assumption; check your machine's energy label." },
+    "lpg_cylinders_month": { "label": "LPG cylinders (14.2 kg)",         "type": "number", "min": 0, "max": 10,  "default": 0.8, "step": 0.1, "unit": "per month",     "group": "home" },
+    "organic_kg_day":      { "label": "Food and garden waste",           "type": "number", "min": 0, "max": 50,  "default": 1,   "step": 0.1, "unit": "kg/day",        "group": "waste", "help": "For the whole household." },
+    "organic_disposal":    { "label": "Where it goes",                   "type": "enum",   "options": ["organic_landfill", "organic_compost"], "default": "organic_landfill", "group": "waste" },
+    "plastic_kg_day":      { "label": "Plastic waste",                   "type": "number", "min": 0, "max": 20,  "default": 0.2, "step": 0.05,"unit": "kg/day",        "group": "waste", "help": "For the whole household." }
+  }
+}
