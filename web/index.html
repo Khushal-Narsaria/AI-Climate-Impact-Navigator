@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Climate Impact Navigator · household carbon calculator for India</title>
+  <meta name="description" content="Estimate your daily carbon footprint from commuting, home electricity, cooking gas and waste, using cited Indian emission factors. Recommendations are sized to your own inputs.">
+  <meta name="theme-color" content="#0f1311">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#calculator">Skip to calculator</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top" aria-label="Climate Impact Navigator, home">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20c4-1 6-4 8-8 2 4 4 7 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="11" r="2" fill="currentColor"/></svg>
+        <span>Climate Impact Navigator</span>
+      </a>
+      <nav aria-label="Sections">
+        <a href="#calculator">Calculator</a>
+        <a href="#method">Method</a>
+        <a href="#sources">Sources</a>
+      </nav>
+      <span id="mode" class="mode" role="status">Loading…</span>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <p class="eyebrow">Household carbon footprint · India</p>
+      <h1>See where your day's CO<sub>2</sub> comes from, and what would actually move it.</h1>
+      <p class="lede">Commute, cooling, lighting, cooking gas and waste, converted with cited emission factors (CEA grid factor, IPCC 2006). Every recommendation is recalculated from your own numbers, not a fixed tip.</p>
+    </section>
+
+    <section id="calculator" class="wrap grid" aria-label="Calculator">
+      <form id="form" class="panel form" novalidate>
+        <div class="form-head">
+          <h2>Your day</h2>
+          <div class="form-actions">
+            <button type="button" id="reset" class="btn ghost">Reset example</button>
+            <button type="button" id="share" class="btn ghost">Copy link</button>
+          </div>
+        </div>
+        <p id="error-summary" class="error-summary" role="alert" hidden></p>
+        <div id="fields"></div>
+      </form>
+
+      <div class="results" id="results">
+        <section class="panel total" aria-labelledby="total-h">
+          <h2 id="total-h" class="label">Your footprint (covered activities)</h2>
+          <p class="big" aria-live="polite"><span id="total-day">–</span> <span class="unit">kg CO<sub>2</sub> / day</span></p>
+          <p class="sub"><span id="total-year">–</span> t per year, per person</p>
+          <div id="stack" class="stack" role="img" aria-label="Share of footprint by activity"></div>
+          <ul id="legend" class="legend"></ul>
+        </section>
+
+        <section class="panel" aria-labelledby="bench-h">
+          <h2 id="bench-h" class="label">Compared with</h2>
+          <div id="bench" class="bench"></div>
+          <p class="note">National and world averages cover every sector (industry, power, freight), while this calculator covers only the household activities above. Treat the comparison as a sense of scale, not a like-for-like score.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="recs-h">
+          <div class="recs-head">
+            <h2 id="recs-h" class="label">What would move it</h2>
+            <p id="plan" class="plan"></p>
+          </div>
+          <ol id="recs" class="recs"></ol>
+        </section>
+
+        <p id="server-check" class="note server-check" hidden></p>
+      </div>
+    </section>
+
+    <section id="method" class="wrap prose">
+      <h2>How the numbers are made</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Per activity</h3>
+          <p>Commute: km/day × days/7 × factor ÷ people sharing a car or bike. Electricity: kWh × <strong>0.716 kg/kWh</strong> (CEA, FY 2022-23). Cooking: cylinders × 14.2 kg × <strong>2.985 kg CO<sub>2</sub>/kg LPG</strong> (IPCC 2006). Waste: kg × disposal factor.</p>
+        </article>
+        <article class="card">
+          <h3>Per person</h3>
+          <p>Electricity, cooking and waste belong to the household, so they are divided by the number of people in it. The commute is yours alone.</p>
+        </article>
+        <article class="card">
+          <h3>Recommendations</h3>
+          <p>Each option changes one of your inputs (for example the commute mode, or the AC set-point) and the calculator runs again. The saving is the difference. The combined plan takes the best option per group, so options that compete, such as metro or carpool, are never double-counted.</p>
+        </article>
+        <article class="card">
+          <h3>What it leaves out</h3>
+          <p>Food, flights, shopping, other appliances, and methane/N<sub>2</sub>O from the grid. Transport and waste factors come from the original project dataset, which has no row-level citations; see the table below.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="sources" class="wrap prose">
+      <h2>Emission factors and sources</h2>
+      <p>One file, <code>data/emission_factors.json</code>, feeds both the browser and the Flask API.</p>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Emission factors used by the calculator</caption>
+          <thead><tr><th scope="col">Factor</th><th scope="col">Value</th><th scope="col">Unit</th><th scope="col">Source</th></tr></thead>
+          <tbody id="factor-rows"></tbody>
+        </table>
+      </div>
+      <ul id="source-list" class="source-list"></ul>
+    </section>
+  </main>
+
+  <a class="peek" id="peek" href="#results" aria-label="Jump to your results"><span><strong id="peek-total">–</strong> kg CO<sub>2</sub>/day</span><span>See results</span></a>
+
+  <footer class="wrap footer">
+    <p>Built by <a href="https://github.com/Khushal-Narsaria">Khushal Narsaria</a>. Code and data on <a href="https://github.com/Khushal-Narsaria/AI-Climate-Impact-Navigator">GitHub</a>; questions or corrections are welcome as <a href="https://github.com/Khushal-Narsaria/AI-Climate-Impact-Navigator/issues">issues</a>. MIT licence.</p>
+  </footer>
+
+  <script src="calculator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
