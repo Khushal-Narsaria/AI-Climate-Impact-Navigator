@@ -1,12 +1,16 @@
 # Climate Impact Navigator
 
+[**Open calculator ↗**](https://khushal-narsaria.github.io/AI-Climate-Impact-Navigator/) · [Run locally](#run-locally) · [Architecture](#architecture) · [Portfolio](https://khushal-narsaria.github.io/)
+
+Try changing the commute distance, then switch from driving to the metro. The breakdown shows how much of the daily estimate comes from travel, electricity and waste.
+
 [![CI](https://github.com/Khushal-Narsaria/AI-Climate-Impact-Navigator/actions/workflows/ci.yml/badge.svg)](https://github.com/Khushal-Narsaria/AI-Climate-Impact-Navigator/actions/workflows/ci.yml)
 [![Pages](https://github.com/Khushal-Narsaria/AI-Climate-Impact-Navigator/actions/workflows/pages.yml/badge.svg)](https://github.com/Khushal-Narsaria/AI-Climate-Impact-Navigator/actions/workflows/pages.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-9cc787)
 
 A household carbon-footprint calculator for India. You describe a typical day (commute, AC, lighting, fridge, washing machine, cooking gas, waste) and it shows kg CO2 per person per day for each activity, how that compares with per-capita benchmarks, and which changes would cut it the most. **Every saving is recalculated from your own inputs**: switch your 18 km petrol-car commute to the metro and the saving is 18 × 5/7 × (0.271 − 0.048) kg, not a fixed tip.
 
-**Live demo:** https://khushal-narsaria.github.io/AI-Climate-Impact-Navigator/ (static version: the calculation runs in your browser).
+The hosted calculator runs entirely in your browser.
 
 ![Calculator with results](docs/screenshots/desktop.png)
 
